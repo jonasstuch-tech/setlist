@@ -331,7 +331,7 @@ function hauptZeigen() {
       h('div', { id: 'bearbeiten' }, s ? formular(s) : h('p', {}, 'Die Setlist ist leer. Tippe links auf „Lied dazu“.')))
     return
   }
-  const stift = h('button', { onclick() { edit = true; U.offen = innerWidth > 760; zeigen(true) } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
+  const stift = h('button', { ariaLabel: 'Bearbeiten', onclick() { edit = true; U.offen = innerWidth > 760; zeigen(true) } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
   if (!s) return main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, l.name)), stift), h('div', { id: 'leer' }, h('p', {}, 'Die Setlist ist leer. Unter „Bearbeiten“ kommen Lieder dazu.')))
 
   const gr = d => () => { U.gr = Math.min(72, Math.max(16, U.gr + d)); merken(); document.documentElement.style.setProperty('--gr', U.gr + 'px'); seiten() }
