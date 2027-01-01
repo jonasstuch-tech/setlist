@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Setlist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbol-192.png">
+<style>
+@font-face { font-family: Lesbar; src: url(schrift.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  color-scheme: light;
+  --grund: #fff; --rand: #eef0f3; --linie: #cdd2d9; --schrift: #14171b; --leise: #535b66;
+  --rot: #b3121d; --auf-rot: #fff; --naechstes: #fbe3e4; --notiz: #fff3c4; --notiz-schrift: #3d3000;
+}
+:root.dunkel {
+  color-scheme: dark;
+  --grund: #101317; --rand: #1a1f25; --linie: #3a424d; --schrift: #f3f5f7; --leise: #aab3bf;
+  --rot: #ff8a8a; --auf-rot: #2b0507; --naechstes: #43242a; --notiz: #3b3110; --notiz-schrift: #ffeeb0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 18px/1.4 Lesbar, sans-serif; color: var(--schrift); background: var(--grund); overflow: hidden; overscroll-behavior: none; accent-color: var(--rot); }
+::selection { background: var(--rot); color: var(--auf-rot); }
+button, input, select, textarea, .knopf { font: inherit; color: inherit; }
+button, .knopf { min-height: 52px; min-width: 52px; padding: 0 16px; border: 1.5px solid var(--linie); border-radius: 10px; background: var(--grund); font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:hover, .knopf:hover { border-color: var(--schrift); }
+button:active, .knopf:active { background: var(--naechstes); }
+button:disabled { opacity: .4; cursor: default; }
+button[aria-pressed=true], .stark { background: var(--rot); color: var(--auf-rot); border-color: var(--rot); }
+.stark:active { background: var(--schrift); color: var(--grund); }
+:focus-visible { outline: 3px solid var(--rot); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h1, h2, p { margin: 0; }
+input, textarea, select { width: 100%; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--linie); border-radius: 10px; background: var(--grund); }
+input[type=checkbox], input[type=radio] { width: 26px; height: 26px; min-height: 0; flex: none; margin: 0; }
+label { font-weight: 600; }
+.reihe { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.leise { color: var(--leise); font-weight: 400; }
+
+#app { height: 100dvh; display: grid; grid-template-columns: 340px minmax(0, 1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#app.zu { grid-template-columns: minmax(0, 1fr); }
+#app.zu aside { display: none; }
+
+aside, button { user-select: none; -webkit-user-select: none; }
+aside { background: var(--rand); display: flex; flex-direction: column; min-height: 0; }
+aside header { padding: 14px 16px 10px; display: grid; gap: 10px; }
+aside h2 { font-size: 19px; line-height: 1.25; text-wrap: balance; }
+#liste { list-style: none; margin: 0; padding: 0 8px 24px; overflow-y: auto; flex: 1; position: relative; }
+#liste li { display: flex; align-items: center; border-radius: 10px; }
+#liste .lied { flex: 1; min-width: 0; min-height: 48px; padding: 6px 10px; border: 0; background: none; justify-content: flex-start; text-align: left; line-height: 1.2; gap: 10px; }
+#liste .nr { min-width: 1.6em; text-align: right; color: var(--leise); font-variant-numeric: tabular-nums; font-weight: 400; }
+#liste .lied small { display: block; font-weight: 400; color: var(--leise); }
+#liste .naechstes { background: var(--naechstes); }
+#liste .jetzt { background: var(--rot); color: var(--auf-rot); }
+#liste .jetzt .nr, #liste .jetzt small { color: inherit; }
+#liste .trenner { margin: 10px 0 4px; padding-left: 10px; font-weight: 700; color: var(--leise); min-height: 32px; }
+#liste .trenner button.lied { color: var(--leise); font-weight: 700; padding-left: 0; }
+#liste li > .griff, #liste li > .weg { border: 0; background: none; padding: 0; min-width: 44px; min-height: 48px; }
+.griff { touch-action: none; cursor: grab; }
+#liste .zieht { box-shadow: 0 6px 18px rgb(0 0 0 / .3); background: var(--grund); color: var(--schrift); position: relative; z-index: 1; }
+#liste .zieht .nr, #liste .zieht small { color: var(--leise); }
+
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+main > header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1.5px solid var(--linie); }
+main > header > div { flex: 1; min-width: 0; }
+h1 { font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
+#pausiert { color: var(--rot); font-weight: 700; }
+#notiz { margin: 12px 20px 0; padding: 12px 16px; border-radius: 10px; background: var(--notiz); color: var(--notiz-schrift); font-size: max(20px, calc(var(--gr) * .8)); line-height: 1.35; white-space: pre-wrap; max-height: 45%; overflow-y: auto; flex: none; }
+#textrahmen { flex: 1; min-height: 0; padding: 16px 20px; }
+#text { height: 100%; overflow: auto; font-size: var(--gr); line-height: 1.32; font-weight: 500; overflow-wrap: break-word; scrollbar-width: none; overscroll-behavior: contain; }
+#text.zwei { columns: 2; column-gap: 40px; column-fill: auto; }
+#text > div { break-inside: avoid; padding-bottom: .8em; }
+#text p { padding-left: .8em; text-indent: -.8em; }
+#text .teil, .druck .teil { font-weight: 800; color: var(--rot); }
+footer { display: flex; gap: 10px; padding: 10px 16px; border-top: 1.5px solid var(--linie); }
+footer button { min-height: 64px; }
+#weiter { flex: 1; min-width: 0; justify-content: space-between; text-align: left; }
+#weiter span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; line-height: 1.25; }
+#weiter small { display: block; font-size: 15px; font-weight: 500; }
+
+#bearbeiten { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 40px; }
+#bearbeiten form { display: grid; gap: 16px; max-width: 900px; }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#f-text { min-height: 300px; line-height: 1.4; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 600; padding: 0 0 6px; }
+.hinweis { background: var(--naechstes); border-radius: 10px; padding: 12px 16px; }
+#leer { margin: auto; padding: 24px; max-width: 520px; display: grid; gap: 16px; text-align: center; }
+#leer .reihe { justify-content: center; }
+
+dialog { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border: 0; border-radius: 14px; padding: 20px; background: var(--grund); color: var(--schrift); overflow-y: auto; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog form, dialog section { display: grid; gap: 14px; }
+dialog section + section { margin-top: 24px; }
+dialog h2 { font-size: 24px; }
+dialog h3 { font-size: 19px; margin: 0; }
+dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; }
+.auswahl { display: grid; gap: 6px; }
+.auswahl button { justify-content: flex-start; text-align: left; }
+#d-einzeln { display: grid; grid-template-columns: 1fr 1fr; padding-left: 38px; }
+.person { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
+
+#meldung { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; z-index: 9; max-width: calc(100vw - 32px); background: var(--schrift); color: var(--grund); padding: 10px 20px; border-radius: 12px; display: flex; gap: 16px; align-items: center; min-height: 56px; }
+#meldung button { background: none; color: inherit; border-color: currentColor; }
+
+@media (max-width: 760px) {
+  #app { grid-template-columns: minmax(0, 1fr); }
+  aside { position: fixed; inset: 0 15% 0 0; z-index: 5; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); }
+  main > header { flex-wrap: wrap; } main > header > div { order: -1; flex-basis: 100%; }
+  .paar, #d-einzeln { grid-template-columns: 1fr; }
+  #spalten { display: none; }
+  footer button { padding: 0 12px; } #blatt { max-width: 110px; line-height: 1.2; } footer .wort { display: none; }
+}
+
+.druck { display: none; }
+@page { size: A4; margin: 15mm; }
+@media print {
+  :root, :root.dunkel { color-scheme: light; --rot: #000; --leise: #444; --linie: #999; }
+  html, body { height: auto; overflow: visible; background: #fff; color: #000; }
+  #app, dialog, #meldung { display: none !important; }
+  .druck { display: block; font-size: 12pt; line-height: 1.35; }
+  .druck h1 { font-size: 20pt; margin-bottom: 4mm; }
+  .druck table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  .druck th, .druck td { border-bottom: .3mm solid var(--linie); padding: 1.4mm 2mm; text-align: center; }
+  .druck th { vertical-align: bottom; } .druck th small { display: block; font-weight: 400; font-size: 8pt; }
+  .druck .links { text-align: left; } .druck .nr { text-align: right; width: 8mm; }
+  .druck tr { break-inside: avoid; }
+  .druck .trenner td { text-align: left; font-weight: 700; padding-top: 4mm; }
+  .druck .aus { font-weight: 800; }
+  .druck .seite + .seite, .druck table + .seite { break-before: page; }
+  .druck .wer { margin-bottom: 5mm; }
+  .druck .notiz { border: .3mm solid #000; padding: 3mm; margin-bottom: 5mm; white-space: pre-wrap; }
+  .druck .strophen > div { break-inside: avoid; padding-bottom: 4mm; }
+  .druck .lang { columns: 2; column-gap: 10mm; font-size: 11pt; }
+}
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+  <symbol id="i-griff" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-vor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-rueck" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-notiz" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+  <symbol id="i-eine" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
+  <symbol id="i-zwei" viewBox="0 0 24 24"><path d="M3 6h7M3 12h7M3 18h7M14 6h7M14 12h7M14 18h7"/></symbol>
+</svg>
+
+<div id="app">
+  <aside aria-label="Setlist"><header id="listenkopf"></header><ol id="liste"></ol></aside>
+  <main></main>
+</div>
+<dialog id="d-lieder" aria-labelledby="t-lieder"></dialog>
+<dialog id="d-druck" aria-labelledby="t-druck"></dialog>
+<dialog id="d-einst" aria-labelledby="t-einst"></dialog>
+<input type="file" id="datei" hidden>
+<div id="meldung" role="status" hidden></div>
+<div class="druck"></div>
+
+<script>
+'use strict'
+// --- Logik (wird von test.js geprüft) ---
+// Bringt geladene Daten in die erwartete Form; wirft, wenn es keine Setlist-Datei ist.
+function pruefen(roh) {
+  if (!roh || typeof roh !== 'object' || !Array.isArray(roh.listen) || !Array.isArray(roh.lieder) || !Array.isArray(roh.band)) throw Error('keine Setlist-Datei')
+  const s = x => typeof x === 'string' ? x : ''
+  const band = roh.band.filter(p => p?.id).map(p => ({ id: String(p.id), name: s(p.name), kann: s(p.kann) }))
+  const lieder = roh.lieder.filter(l => l?.id).map(l => ({ id: String(l.id), titel: s(l.titel), von: s(l.von), text: s(l.text), notiz: s(l.notiz), pause: Array.isArray(l.pause) ? l.pause.map(String) : [] }))
+  const da = new Set(lieder.map(l => l.id))
+  const listen = roh.listen.filter(l => l?.id && Array.isArray(l.folge)).map(l => ({ id: String(l.id), name: s(l.name),
+    folge: l.folge.filter(e => e && (typeof e.trenner === 'string' || da.has(String(e.lied)))).map(e => typeof e.trenner === 'string' ? { trenner: e.trenner } : { lied: String(e.lied) }) }))
+  return { band, lieder, listen }
+}
+// Nächstes Lied ab einer Stelle, samt übersprungenen Trennern
+function nachbar(folge, ab, schritt) {
+  const trenner = []
+  for (let i = ab + schritt; i >= 0 && i < folge.length; i += schritt) {
+    if (folge[i].lied) return { i, trenner }
+    trenner.push(folge[i].trenner)
+  }
+  return null
+}
+const strophen = text => text.replace(/\r/g, '').trim().split(/\n\s*\n/).map(s => s.split('\n').map(z => z.trim()).filter(Boolean)).filter(s => s.length)
+const istTeil = z => z.length < 40 && /^[\[(\s\d.]*((pre-?)?(refrain|strophe|vers|bridge|brücke|solos?|intro|outro|chorus|chor|zwischenspiel|ende)[\s\d:.,\/()\[\]x-]*)+$/i.test(z)
+// --- Ende Logik ---
+
+const $ = s => document.querySelector(s)
+function h(art, eig, ...kinder) {
+  const e = document.createElement(art)
+  for (const [k, v] of Object.entries(eig ?? {})) k in e && k !== 'list' ? e[k] = v : v !== false && v != null && e.setAttribute(k, v)
+  e.append(...kinder.flat().filter(k => k != null && k !== false))
+  return e
+}
+function bild(name) { const t = document.createElement('template'); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`; return t.content.firstChild }
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+const lesen = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst } catch { return sonst } }
+
+let D; try { D = pruefen(lesen('setlist-daten')) } catch { D = { band: [], lieder: [], listen: [] } }
+const U = { liste: null, pos: 0, offen: true, gr: 30, spalten: 2, dunkel: false, ...lesen('setlist-anzeige') }
+let edit = false, notizOffen = false, reihum = false, vorher = null, uhr
+
+const merken = () => { try { localStorage.setItem('setlist-anzeige', JSON.stringify(U)) } catch {} }
+function sichern() {
+  try { localStorage.setItem('setlist-daten', JSON.stringify(D)) }
+  catch { melden('Konnte nicht gespeichert werden. Bitte gleich unter Einstellungen eine Sicherung speichern.') }
+}
+function melden(text, zurueck) {
+  clearTimeout(uhr); vorher = zurueck ?? null
+  const m = $('#meldung')
+  m.replaceChildren(h('span', {}, text), zurueck ? h('button', { onclick() { D = pruefen(JSON.parse(zurueck)); m.hidden = true; sichern(); zeigen() } }, 'Rückgängig') : '')
+  m.hidden = false; uhr = setTimeout(() => m.hidden = true, zurueck ? 9000 : 5000)
+}
+// Jede weitere Änderung macht ein altes „Rückgängig“ ungültig, sonst ginge sie mit verloren.
+function aendern() { if (vorher) { vorher = null; $('#meldung').hidden = true } sichern() }
+
+const liste = () => D.listen.find(l => l.id === U.liste) ?? D.listen[0]
+const lied = id => D.lieder.find(l => l.id === id)
+const aktuell = () => { const e = liste()?.folge[U.pos]; return e?.lied ? lied(e.lied) : null }
+const spieler = l => D.band.filter(p => !l.pause.includes(p.id))
+const pausierer = l => D.band.filter(p => l.pause.includes(p.id))
+const namen = ps => ps.map(p => p.name).join(', ')
+const ohneText = () => (liste()?.folge ?? []).map((e, i) => e.lied && !lied(e.lied).text.trim() ? i : -1).filter(i => i >= 0)
+
+function springen(i) { U.pos = i; $('#meldung').hidden = true; notizOffen = false; if (innerWidth <= 760) U.offen = false; merken(); zeigen() }
+
+function zeigen() {
+  document.documentElement.classList.toggle('dunkel', U.dunkel)
+  $('meta[name=theme-color]').content = U.dunkel ? '#101317' : '#ffffff'
+  document.documentElement.style.setProperty('--gr', U.gr + 'px')
+  const l = liste()
+  if (l) {
+    U.liste = l.id
+    if (!l.folge[U.pos]?.lied) U.pos = (nachbar(l.folge, U.pos - 1, 1) ?? nachbar(l.folge, Math.min(U.pos, l.folge.length), -1))?.i ?? 0
+  }
+  $('#app').classList.toggle('zu', !l || !U.offen)
+  listeZeigen(); hauptZeigen()
+}
+
+function listeZeigen() {
+  const l = liste(); if (!l) return
+  const oben = $('#liste').scrollTop
+  $('#listenkopf').replaceChildren(...(edit ? [
+    h('select', { ariaLabel: 'Setlist wählen', onchange(e) { U.liste = e.target.value; U.pos = 0; reihum = false; merken(); zeigen() } }, D.listen.map(x => h('option', { value: x.id, selected: x === l }, x.name))),
+    h('div', { className: 'reihe' },
+      h('button', { onclick: liedWaehlen }, 'Lied dazu'),
+      h('button', { onclick: trennerDazu }, 'Trenner dazu')),
+  ] : [h('h2', {}, l.name)]))
+  const n = nachbar(l.folge, U.pos, 1)?.i
+  let nr = 0
+  $('#liste').replaceChildren(...l.folge.map((e, i) => {
+    const s = e.lied && lied(e.lied)
+    const li = h('li', { className: s ? (i === U.pos ? 'jetzt' : i === n ? 'naechstes' : '') : 'trenner' })
+    li.eintrag = e
+    if (edit) li.append(h('button', { className: 'griff', ariaLabel: `${s ? s.titel : e.trenner} verschieben, auch mit Pfeiltasten`, onpointerdown: ziehen, onkeydown: taste }, bild('griff')))
+    if (s) li.append(h('button', { className: 'lied', ariaCurrent: i === U.pos ? 'true' : null, onclick: () => { reihum = false; springen(i) } }, h('span', { className: 'nr' }, String(++nr)),
+      h('span', {}, s.titel || 'Ohne Titel', edit && !s.text.trim() ? h('small', {}, 'Text fehlt') : null)))
+    else li.append(edit ? h('button', { className: 'lied', onclick() { const t = prompt('Name des Trenners', e.trenner); if (t?.trim()) { e.trenner = t.trim(); aendern(); zeigen() } } }, e.trenner) : e.trenner)
+    if (edit) li.append(h('button', { className: 'weg', ariaLabel: `${s ? s.titel : e.trenner} aus der Setlist nehmen`, onclick() {
+      const alt = JSON.stringify(D); l.folge.splice(i, 1); if (i < U.pos) U.pos--; sichern(); merken(); zeigen(); melden(`„${s ? s.titel : e.trenner}“ ist aus der Setlist. ${s ? 'Im Liedervorrat bleibt es.' : ''}`, alt) } }, bild('x')))
+    return li
+  }))
+  $('#liste').scrollTop = oben
+  // Aktuelles und nächstes Lied immer im Blick
+  const ol = $('#liste'), j = ol.querySelector('.jetzt'), w = ol.querySelector('.naechstes') ?? j
+  if (j && (j.offsetTop < ol.scrollTop || w.offsetTop + w.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = j.offsetTop - ol.clientHeight / 3
+}
+
+// --- Verschieben ---
+function folgeUebernehmen() {
+  const l = liste(), jetzt = l.folge[U.pos]
+  l.folge = [...$('#liste').children].map(li => li.eintrag)
+  U.pos = Math.max(0, l.folge.indexOf(jetzt)); aendern(); merken(); zeigen()
+}
+function ziehen(ev) {
+  if (ev.button) return
+  const griff = ev.currentTarget, li = griff.parentElement, ol = $('#liste')
+  ev.preventDefault(); griff.setPointerCapture(ev.pointerId); li.classList.add('zieht')
+  let y = ev.clientY, an = true
+  const schritt = () => {
+    if (!an) return
+    const r = ol.getBoundingClientRect()
+    if (y < r.top + 50) ol.scrollTop -= 8; else if (y > r.bottom - 50) ol.scrollTop += 8
+    const vor = [...ol.children].find(x => x !== li && y < x.getBoundingClientRect().top + x.offsetHeight / 2) ?? null
+    if (li.nextElementSibling !== vor) { ol.insertBefore(li, vor); if (!griff.hasPointerCapture(ev.pointerId)) try { griff.setPointerCapture(ev.pointerId) } catch {} }
+    requestAnimationFrame(schritt)
+  }
+  const bewegt = e => { y = e.clientY }
+  const ende = () => { if (!an) return; an = false; removeEventListener('pointermove', bewegt); removeEventListener('pointerup', ende); removeEventListener('pointercancel', ende); folgeUebernehmen() }
+  addEventListener('pointermove', bewegt); addEventListener('pointerup', ende); addEventListener('pointercancel', ende)
+  requestAnimationFrame(schritt)
+}
+function taste(ev) {
+  const li = ev.currentTarget.parentElement, hoch = ev.key === 'ArrowUp'
+  if (!hoch && ev.key !== 'ArrowDown') return
+  ev.preventDefault()
+  const ziel = hoch ? li.previousElementSibling : li.nextElementSibling; if (!ziel) return
+  hoch ? ziel.before(li) : ziel.after(li)
+  const i = [...$('#liste').children].indexOf(li); folgeUebernehmen(); $('#liste').children[i].querySelector('.griff').focus()
+}
+
+// --- Rechte Seite ---
+function hauptZeigen() {
+  const l = liste(), s = aktuell(), main = $('main')
+  const listenknopf = h('button', { ariaLabel: U.offen ? 'Liste einklappen' : 'Liste aufklappen', ariaExpanded: String(U.offen), onclick() { U.offen = !U.offen; merken(); zeigen() } }, bild('liste'))
+  if (!l) return main.replaceChildren(h('div', { id: 'leer' }, h('h1', {}, 'Noch keine Setlist'),
+    h('p', {}, 'Öffne die Datei, die du bekommen hast, oder fang mit einer leeren Setlist an.'),
+    h('div', { className: 'reihe' }, h('button', { className: 'stark', onclick: () => $('#datei').click() }, 'Datei öffnen'), h('button', { onclick: neueListe }, 'Leere Setlist'))))
+
+  if (edit) {
+    main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, 'Bearbeiten')),
+      h('button', { onclick: druckWaehlen }, 'PDF / Drucken'), h('button', { onclick: einstellungen }, 'Einstellungen'),
+      h('button', { className: 'stark', onclick() { edit = reihum = false; zeigen() } }, 'Fertig')),
+      h('div', { id: 'bearbeiten' }, s ? formular(s) : h('p', {}, 'Die Setlist ist leer. Tippe links auf „Lied dazu“.')))
+    return
+  }
+  const stift = h('button', { onclick() { edit = true; U.offen = innerWidth > 760; zeigen() } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
+  if (!s) return main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, l.name)), stift), h('div', { id: 'leer' }, h('p', {}, 'Die Setlist ist leer. Unter „Bearbeiten“ kommen Lieder dazu.')))
+
+  const gr = d => () => { U.gr = Math.min(72, Math.max(16, U.gr + d)); merken(); document.documentElement.style.setProperty('--gr', U.gr + 'px'); seiten() }
+  const aus = pausierer(s), vor = nachbar(l.folge, U.pos, 1), rueck = nachbar(l.folge, U.pos, -1)
+  const text = h('div', { id: 'text', tabIndex: 0, className: U.spalten === 2 && innerWidth > 760 ? 'zwei' : '', onscroll: seiten }, s.text.trim() ? verse(s.text) : h('p', { className: 'leise' }, 'Noch kein Text. Unter „Bearbeiten“ einfügen.'))
+  main.replaceChildren(
+    h('header', {}, listenknopf,
+      h('div', {}, h('h1', {}, s.titel || 'Ohne Titel'), aus.length ? h('p', { id: 'pausiert' }, 'Pause: ' + namen(aus)) : null),
+      s.notiz.trim() ? h('button', { ariaPressed: String(notizOffen), ariaExpanded: String(notizOffen), onclick() { notizOffen = !notizOffen; hauptZeigen() } }, bild('notiz'), 'Notiz') : null,
+      h('button', { ariaLabel: 'Schrift kleiner', onclick: gr(-2) }, 'A−'), h('button', { ariaLabel: 'Schrift größer', onclick: gr(2) }, 'A+'),
+      h('button', { id: 'spalten', ariaLabel: U.spalten === 2 ? 'Auf eine Spalte umschalten' : 'Auf zwei Spalten umschalten', onclick() { U.spalten = 3 - U.spalten; merken(); hauptZeigen() } }, bild(U.spalten === 2 ? 'eine' : 'zwei')),
+      stift),
+    notizOffen ? h('div', { id: 'notiz' }, s.notiz.trim()) : '',
+    h('div', { id: 'textrahmen' }, text),
+    h('footer', {},
+      h('button', { disabled: !rueck, ariaLabel: 'Voriges Lied', onclick: () => springen(rueck.i) }, bild('rueck'), h('span', { className: 'wort' }, 'Zurück')),
+      h('button', { id: 'blatt', hidden: true, onclick: blaettern }),
+      h('button', { id: 'weiter', className: 'stark', disabled: !vor, onclick: () => springen(vor.i) },
+        h('span', {}, vor ? h('small', {}, 'Nächstes Lied') : null, vor ? [...vor.trenner, lied(l.folge[vor.i].lied).titel].join(' · ') : 'Letztes Lied'), vor ? bild('vor') : null)))
+  seiten()
+}
+const verse = text => strophen(text).map(st => h('div', {}, st.map(z => h('p', { className: istTeil(z) ? 'teil' : '' }, z))))
+
+// Passt ein Lied nicht auf den Bildschirm, blättert der mittlere Knopf durch den Text.
+function blattstand() {
+  const t = $('#text'); if (!t) return null
+  const quer = t.classList.contains('zwei'), sicht = quer ? t.clientWidth + 40 : t.clientHeight * .85
+  const ganz = quer ? t.scrollWidth - t.clientWidth : t.scrollHeight - t.clientHeight, jetzt = quer ? t.scrollLeft : t.scrollTop
+  return { t, quer, sicht, zahl: ganz < 4 ? 1 : 1 + Math.ceil((ganz - 4) / sicht), nr: jetzt >= ganz - 4 ? Infinity : 1 + Math.floor((jetzt + 4) / sicht) }
+}
+function seiten() {
+  const b = blattstand(), k = $('#blatt'); if (!b || !k) return
+  const nr = Math.min(b.nr, b.zahl)
+  k.hidden = b.zahl < 2
+  k.textContent = nr < b.zahl ? `Text weiter (${nr} von ${b.zahl})` : 'Text von vorn'
+}
+function blaettern() {
+  const b = blattstand(), ziel = Math.min(b.nr, b.zahl) < b.zahl ? b.nr * b.sicht : 0
+  b.t.scrollTo({ [b.quer ? 'left' : 'top']: ziel, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
+function formular(s) {
+  const feld = (name, k, el) => h('label', {}, name, Object.assign(el, { value: s[k], oninput() { s[k] = el.value; aendern(); if (k !== 'notiz') listeZeigen(); if (k === 'titel' || k === 'von') suche.href = suchlink() } }))
+  const suchlink = () => 'https://www.google.com/search?q=' + encodeURIComponent(`${s.titel} ${s.von} Songtext`)
+  const suche = h('a', { className: 'knopf', href: suchlink(), target: '_blank', rel: 'noreferrer' }, 'Text suchen')
+  const textfeld = h('textarea', { id: 'f-text', spellcheck: false })
+  const offen = ohneText()
+  const weiter = () => { const o = ohneText(), i = o.find(x => x > U.pos) ?? o[0]; if (i == null) { reihum = false; zeigen(); melden('Alle Lieder haben jetzt einen Text.') } else { springen(i); $('#bearbeiten').scrollTop = 0 } }
+  async function einfuegen() {
+    let t; try { t = (await navigator.clipboard.readText()).trim() } catch { textfeld.focus(); return melden('Bitte ins Textfeld tippen und dort „Einfügen“ wählen.') }
+    if (!t) return melden('Die Zwischenablage ist leer. Erst den Text kopieren.')
+    const schon = D.lieder.find(x => x !== s && x.text.trim() === t)
+    if (schon) return melden(`Das ist noch der Text von „${schon.titel}“. Erst den neuen Text kopieren.`)
+    if (s.text.trim() && !confirm('Den vorhandenen Text ersetzen?')) return
+    const alt = JSON.stringify(D); s.text = t; sichern()
+    if (reihum) weiter(); else zeigen()
+    melden(`Text für „${s.titel}“ eingefügt.`, alt)
+  }
+  return h('form', { onsubmit: e => e.preventDefault() },
+    reihum ? h('div', { className: 'hinweis reihe' }, h('span', { style: 'flex:1' }, `Noch ${offen.length} ohne Text. Jetzt: „${s.titel}“`), h('button', { type: 'button', onclick: weiter }, 'Überspringen'), h('button', { type: 'button', onclick() { reihum = false; zeigen() } }, 'Beenden'))
+      : offen.length ? h('div', { className: 'hinweis reihe' }, h('span', { style: 'flex:1' }, offen.length === 1 ? 'Einem Lied fehlt noch der Text.' : `${offen.length} Liedern fehlt noch der Text.`), h('button', { type: 'button', onclick() { reihum = true; if (offen.includes(U.pos)) zeigen(); else weiter() } }, 'Nacheinander einfügen')) : null,
+    h('div', { className: 'paar' }, feld('Titel', 'titel', h('input', {})), feld('Original von', 'von', h('input', {}))),
+    h('div', { className: 'reihe' }, suche, h('button', { type: 'button', className: reihum ? 'stark' : '', onclick: einfuegen }, reihum ? 'Einfügen und weiter' : 'Einfügen')),
+    feld('Songtext', 'text', textfeld),
+    h('p', { className: 'leise' }, 'Eine leere Zeile trennt die Strophen. Zeilen wie „Refrain“ werden hervorgehoben.'),
+    feld('Notiz für die Ansprache', 'notiz', h('textarea', { rows: 4 })),
+    h('fieldset', {}, h('legend', {}, 'Wer spielt mit?'), h('div', { className: 'reihe' }, D.band.length ? D.band.map(p => h('button', { type: 'button', ariaPressed: String(!s.pause.includes(p.id)), onclick(e) {
+      const an = s.pause.includes(p.id); s.pause = an ? s.pause.filter(x => x !== p.id) : [...s.pause, p.id]; e.currentTarget.ariaPressed = String(an); e.currentTarget.lastChild.textContent = an ? '' : ' (Pause)'; aendern() } }, p.name, h('span', {}, s.pause.includes(p.id) ? ' (Pause)' : '')))
+      : h('span', { className: 'leise' }, 'Unter „Einstellungen“ Bandmitglieder eintragen.'))),
+    h('div', {}, h('button', { type: 'button', onclick() {
+      if (!confirm(`„${s.titel}“ mit Text und Notiz aus allen Setlists löschen?`)) return
+      const alt = JSON.stringify(D); D.lieder = D.lieder.filter(x => x !== s); for (const l of D.listen) l.folge = l.folge.filter(e => e.lied !== s.id)
+      reihum = false; sichern(); zeigen(); melden(`„${s.titel}“ ist gelöscht.`, alt) } }, 'Lied ganz löschen')))
+}
+
+// --- Listen und Lieder anlegen ---
+function neueListe() {
+  const name = prompt('Name der neuen Setlist, zum Beispiel Anlass und Datum'); if (!name?.trim()) return
+  const l = { id: neueId(), name: name.trim(), folge: [] }; D.listen.push(l); U.liste = l.id; U.pos = 0; U.offen = edit = true; aendern(); merken(); $('#d-einst').close(); zeigen()
+}
+// Neues kommt direkt hinter das aktuelle Lied
+function einreihen(e) { const f = liste().folge; f.splice(f.length ? U.pos + 1 : 0, 0, e); if (e.lied) U.pos = f.indexOf(e); aendern(); merken(); zeigen() }
+function trennerDazu() { const t = prompt('Name des Trenners, zum Beispiel Pause oder Zugabe', 'Pause'); if (t?.trim()) einreihen({ trenner: t.trim() }) }
+function liedWaehlen() {
+  const d = $('#d-lieder'), frei = D.lieder.filter(s => !liste().folge.some(e => e.lied === s.id)).sort((a, b) => a.titel.localeCompare(b.titel, 'de'))
+  d.replaceChildren(h('section', {}, h('div', { className: 'reihe' }, h('h2', { id: 't-lieder', style: 'flex:1' }, 'Lied dazu'), h('button', { onclick: () => d.close() }, 'Schließen')),
+    h('p', { className: 'leise' }, aktuell() ? `Kommt hinter „${aktuell().titel}“.` : 'Kommt an den Anfang.'),
+    h('button', { className: 'stark', onclick() { const t = prompt('Titel des neuen Liedes'); if (!t?.trim()) return; const s = { id: neueId(), titel: t.trim(), von: '', text: '', notiz: '', pause: [] }; D.lieder.push(s); einreihen({ lied: s.id }); d.close() } }, 'Neues Lied anlegen'),
+    h('div', { className: 'auswahl' }, frei.length ? frei.map(s => h('button', { onclick() { einreihen({ lied: s.id }); liedWaehlen() } }, s.titel)) : h('p', { className: 'leise' }, 'Alle Lieder aus dem Vorrat sind schon in dieser Setlist.'))))
+  if (!d.open) d.showModal()
+}
+
+// --- Einstellungen und Sicherung ---
+let einbau; addEventListener('beforeinstallprompt', e => { e.preventDefault(); einbau = e })
+function einstellungen() {
+  const d = $('#d-einst'), l = liste()
+  d.replaceChildren(
+    h('div', { className: 'reihe' }, h('h2', { id: 't-einst', style: 'flex:1' }, 'Einstellungen'), h('button', { onclick: () => d.close() }, 'Schließen')),
+    h('section', {}, h('label', { className: 'wahl' }, h('input', { type: 'checkbox', checked: U.dunkel, onchange(e) { U.dunkel = e.target.checked; merken(); zeigen() } }), 'Dunkle Ansicht'),
+      einbau ? h('button', { async onclick() { await einbau.prompt(); einbau = null; einstellungen() } }, 'Auf den Startbildschirm legen') : null),
+    h('section', {}, h('h3', {}, 'Setlists'), h('p', {}, l.name), h('div', { className: 'reihe' }, h('button', { onclick: neueListe }, 'Neue Setlist'),
+      h('button', { onclick() { const n = prompt('Neuer Name', l.name); if (n?.trim()) { l.name = n.trim(); aendern(); zeigen(); einstellungen() } } }, 'Umbenennen'),
+      h('button', { onclick() { if (!confirm(`Setlist „${l.name}“ löschen? Die Lieder bleiben im Vorrat.`)) return; const alt = JSON.stringify(D); D.listen = D.listen.filter(x => x !== l); U.pos = 0; d.close(); sichern(); merken(); zeigen(); melden('Setlist gelöscht.', alt) } }, 'Löschen'))),
+    h('section', {}, h('h3', {}, 'Band'), D.band.map(p => h('div', { className: 'person' },
+      h('input', { ariaLabel: 'Name', value: p.name, oninput(e) { p.name = e.target.value; aendern() } }), h('input', { ariaLabel: `Instrument von ${p.name}`, value: p.kann, oninput(e) { p.kann = e.target.value; aendern() } }),
+      h('button', { ariaLabel: `${p.name} entfernen`, onclick() { if (!confirm(`${p.name || 'Diese Person'} aus der Band nehmen?`)) return; D.band = D.band.filter(x => x !== p); for (const s of D.lieder) s.pause = s.pause.filter(x => x !== p.id); aendern(); einstellungen() } }, bild('x')))),
+      h('button', { onclick() { D.band.push({ id: neueId(), name: '', kann: '' }); aendern(); einstellungen(); [...d.querySelectorAll('.person')].at(-1).firstChild.focus() } }, 'Person dazu')),
+    h('section', {}, h('h3', {}, 'Sicherung'), h('p', { className: 'leise' }, 'Die Datei enthält alle Setlists, Texte und Notizen. Damit kommen sie auch auf ein anderes Gerät.'),
+      h('div', { className: 'reihe' }, h('button', { onclick: speichern }, 'Sicherung speichern'), h('button', { onclick: () => $('#datei').click() }, 'Datei öffnen'))))
+  d.onclose = () => hauptZeigen()
+  if (!d.open) d.showModal()
+}
+function speichern() {
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' })), download: `Setlist-Sicherung ${new Date().toLocaleDateString('sv')}.json` })
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); melden('Sicherung liegt bei den Downloads.')
+}
+$('#datei').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return
+  let neu; try { neu = pruefen(JSON.parse(await f.text())) } catch { return melden('Das ist keine Setlist-Datei. Bitte die Datei mit der Endung .json wählen.') }
+  if (D.listen.length && !confirm('Alles auf diesem Gerät durch die Datei ersetzen? Hier gemachte Änderungen gehen verloren.')) return
+  const alt = D.listen.length ? JSON.stringify(D) : null
+  D = neu; U.liste = null; U.pos = 0; U.offen = innerWidth > 760; edit = reihum = false; $('#d-einst').close(); sichern(); merken(); zeigen(); melden('Setlist geladen.', alt)
+  navigator.storage?.persist?.()
+}
+
+// --- PDF ---
+function druckWaehlen() {
+  const d = $('#d-druck'), l = liste(), ls = l.folge.filter(e => e.lied).map(e => lied(e.lied)), s = aktuell()
+  const radio = (wert, text) => h('label', { className: 'wahl' }, h('input', { type: 'radio', name: 'was', value: wert, checked: wert === 'liste', onchange() { $('#d-einzeln').hidden = wert !== 'einzeln' } }), text)
+  d.replaceChildren(h('form', { onsubmit(e) {
+    e.preventDefault(); const f = new FormData(e.target), was = f.get('was'), ids = f.getAll('lied')
+    if (was === 'einzeln' && !ids.length) return melden('Bitte mindestens ein Lied ankreuzen.')
+    d.close(); drucken(l, was, was === 'einzeln' ? ls.filter(x => ids.includes(x.id)) : was === 'alles' ? ls : [], f.has('notizen')) } },
+    h('h2', { id: 't-druck' }, 'PDF / Drucken'), h('div', {}, radio('liste', 'Nur die Liste'), radio('alles', 'Liste mit allen Texten'), radio('einzeln', 'Einzelne Lieder')),
+    h('div', { id: 'd-einzeln', hidden: true }, ls.map(x => h('label', { className: 'wahl leise' }, h('input', { type: 'checkbox', name: 'lied', value: x.id, checked: x === s }), x.titel))),
+    h('label', { className: 'wahl' }, h('input', { type: 'checkbox', name: 'notizen' }), 'Notizen mitdrucken'),
+    h('p', { className: 'leise' }, 'Im nächsten Fenster als Drucker „Als PDF speichern“ wählen. Die Datei kannst du dann verschicken.'),
+    h('div', { className: 'reihe' }, h('button', { className: 'stark' }, 'Weiter'), h('button', { type: 'button', onclick: () => d.close() }, 'Abbrechen'))))
+  d.showModal()
+}
+function drucken(l, was, texte, notizen) {
+  let nr = 0
+  const tabelle = () => h('div', {}, h('h1', {}, l.name), h('table', {},
+    h('thead', {}, h('tr', {}, h('th', { className: 'nr' }), h('th', { className: 'links' }, 'Titel'), D.band.map(p => h('th', {}, p.name, h('small', {}, p.kann))))),
+    h('tbody', {}, l.folge.map(e => { const s = e.lied && lied(e.lied)
+      return s ? h('tr', {}, h('td', { className: 'nr' }, String(++nr)), h('td', { className: 'links' }, s.titel, notizen && was === 'liste' && s.notiz.trim() ? h('div', { className: 'leise', style: 'white-space:pre-wrap' }, s.notiz.trim()) : null), D.band.map(p => h('td', { className: s.pause.includes(p.id) ? 'aus' : '' }, s.pause.includes(p.id) ? 'Pause' : 'spielt')))
+        : h('tr', { className: 'trenner' }, h('td', { colSpan: D.band.length + 2 }, e.trenner)) }))))
+  const blatt = s => h('div', { className: 'seite' }, h('h1', {}, s.titel),
+    D.band.length ? h('p', { className: 'wer' }, 'Es spielen: ' + namen(spieler(s)), pausierer(s).length ? h('strong', {}, ' · Pause: ' + namen(pausierer(s))) : null) : null,
+    notizen && s.notiz.trim() ? h('div', { className: 'notiz' }, s.notiz.trim()) : null,
+    h('div', { className: 'strophen' + (s.text.split('\n').length > 36 ? ' lang' : '') }, s.text.trim() ? verse(s.text) : h('p', { className: 'leise' }, 'Noch kein Text.')))
+  $('.druck').replaceChildren(was === 'einzeln' ? '' : tabelle(), ...texte.map(blatt))
+  document.title = was === 'einzeln' && texte.length === 1 ? texte[0].titel : l.name // wird zum Dateinamen
+  print()
+}
+addEventListener('afterprint', () => document.title = 'Setlist')
+
+// Bildschirm anlassen
+const wach = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }
+document.addEventListener('visibilitychange', wach); wach()
+addEventListener('click', wach, { once: true })
+new ResizeObserver(seiten).observe($('main'))
+document.fonts?.ready.then(seiten)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
+zeigen()
+</script>
+</body>
+</html>
