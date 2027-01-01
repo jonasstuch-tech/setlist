@@ -68,10 +68,11 @@ aside h2 { font-size: 19px; line-height: 1.25; text-wrap: balance; }
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 main > header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1.5px solid var(--linie); }
 main > header > div { flex: 1; min-width: 0; }
-h1 { font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
+h1 { font-size: 28px; line-height: 1.15; overflow-wrap: break-word; }
+main > header h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #pausiert { color: var(--rot); font-weight: 700; }
-#notiz { margin: 12px 20px 0; padding: 12px 16px; border-radius: 10px; background: var(--notiz); color: var(--notiz-schrift); font-size: max(20px, calc(var(--gr) * .8)); line-height: 1.35; white-space: pre-wrap; max-height: 45%; overflow-y: auto; flex: none; }
-#textrahmen { flex: 1; min-height: 0; padding: 16px 20px; }
+#notiz { position: absolute; z-index: 2; inset: 12px 20px auto; box-shadow: 0 8px 24px rgb(0 0 0 / .3); padding: 12px 16px; border-radius: 10px; background: var(--notiz); color: var(--notiz-schrift); font-size: max(20px, calc(var(--gr) * .8)); line-height: 1.35; white-space: pre-wrap; max-height: calc(100% - 24px); overflow-y: auto; }
+#textrahmen { position: relative; flex: 1; min-height: 0; padding: 16px 20px; }
 #text { height: 100%; overflow: auto; font-size: var(--gr); line-height: 1.32; font-weight: 500; overflow-wrap: break-word; scrollbar-width: none; overscroll-behavior: contain; }
 #text.zwei { columns: 2; column-gap: 40px; column-fill: auto; }
 #text > div { break-inside: avoid; padding-bottom: .8em; }
@@ -105,9 +106,18 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 #d-einzeln { display: grid; grid-template-columns: 1fr 1fr; padding-left: 38px; }
 .person { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
 
-#meldung { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; z-index: 9; max-width: calc(100vw - 32px); background: var(--schrift); color: var(--grund); padding: 10px 20px; border-radius: 12px; display: flex; gap: 16px; align-items: center; min-height: 56px; }
+#meldung:popover-open { display: flex; }
+#meldung { position: fixed; inset: auto auto 96px 50%; margin: 0; border: 0; translate: -50% 0; max-width: calc(100vw - 32px); background: var(--schrift); color: var(--grund); padding: 10px 20px; border-radius: 12px; gap: 16px; align-items: center; min-height: 56px; }
 #meldung button { background: none; color: inherit; border-color: currentColor; }
 
+@media (max-width: 1100px) {
+  #app { grid-template-columns: 270px minmax(0, 1fr); }
+  main > header { gap: 8px; padding: 8px 12px; } main > header h1 { font-size: 23px; }
+  main > header .wort { display: none; } main > header button { padding: 0 12px; }
+}
+@media (max-height: 650px) {
+  main > header { padding-block: 6px; } footer { padding-block: 6px; } footer button { min-height: 54px; } #textrahmen { padding-block: 8px; }
+}
 @media (max-width: 760px) {
   #app { grid-template-columns: minmax(0, 1fr); }
   aside { position: fixed; inset: 0 15% 0 0; z-index: 5; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); }
@@ -161,7 +171,7 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 <dialog id="d-druck" aria-labelledby="t-druck"></dialog>
 <dialog id="d-einst" aria-labelledby="t-einst"></dialog>
 <input type="file" id="datei" hidden>
-<div id="meldung" role="status" hidden></div>
+<div id="meldung" role="status" popover="manual"></div>
 <div class="druck"></div>
 
 <script>
@@ -214,11 +224,11 @@ function sichern() {
 function melden(text, zurueck) {
   clearTimeout(uhr); vorher = zurueck ?? null
   const m = $('#meldung')
-  m.replaceChildren(h('span', {}, text), zurueck ? h('button', { onclick() { D = pruefen(JSON.parse(zurueck)); m.hidden = true; sichern(); zeigen() } }, 'Rückgängig') : '')
-  m.hidden = false; uhr = setTimeout(() => m.hidden = true, zurueck ? 9000 : 5000)
+  m.replaceChildren(h('span', {}, text), zurueck ? h('button', { onclick() { D = pruefen(JSON.parse(zurueck)); m.hidePopover(); sichern(); zeigen() } }, 'Rückgängig') : '')
+  m.hidePopover(); m.showPopover(); uhr = setTimeout(() => m.hidePopover(), zurueck ? 9000 : 5000)
 }
 // Jede weitere Änderung macht ein altes „Rückgängig“ ungültig, sonst ginge sie mit verloren.
-function aendern() { if (vorher) { vorher = null; $('#meldung').hidden = true } sichern() }
+function aendern() { if (vorher) { vorher = null; $('#meldung').hidePopover() } sichern() }
 
 const liste = () => D.listen.find(l => l.id === U.liste) ?? D.listen[0]
 const lied = id => D.lieder.find(l => l.id === id)
@@ -228,9 +238,9 @@ const pausierer = l => D.band.filter(p => l.pause.includes(p.id))
 const namen = ps => ps.map(p => p.name).join(', ')
 const ohneText = () => (liste()?.folge ?? []).map((e, i) => e.lied && !lied(e.lied).text.trim() ? i : -1).filter(i => i >= 0)
 
-function springen(i) { U.pos = i; $('#meldung').hidden = true; notizOffen = false; if (innerWidth <= 760) U.offen = false; merken(); zeigen() }
+function springen(i) { U.pos = i; $('#meldung').hidePopover(); notizOffen = false; if (innerWidth <= 760) U.offen = false; merken(); zeigen(true) }
 
-function zeigen() {
+function zeigen(blick) {
   document.documentElement.classList.toggle('dunkel', U.dunkel)
   $('meta[name=theme-color]').content = U.dunkel ? '#101317' : '#ffffff'
   document.documentElement.style.setProperty('--gr', U.gr + 'px')
@@ -240,10 +250,10 @@ function zeigen() {
     if (!l.folge[U.pos]?.lied) U.pos = (nachbar(l.folge, U.pos - 1, 1) ?? nachbar(l.folge, Math.min(U.pos, l.folge.length), -1))?.i ?? 0
   }
   $('#app').classList.toggle('zu', !l || !U.offen)
-  listeZeigen(); hauptZeigen()
+  listeZeigen(blick); hauptZeigen()
 }
 
-function listeZeigen() {
+function listeZeigen(blick) {
   const l = liste(); if (!l) return
   const oben = $('#liste').scrollTop
   $('#listenkopf').replaceChildren(...(edit ? [
@@ -267,7 +277,8 @@ function listeZeigen() {
     return li
   }))
   $('#liste').scrollTop = oben
-  // Aktuelles und nächstes Lied immer im Blick
+  if (!blick) return
+  // Aktuelles und nächstes Lied in den Blick holen
   const ol = $('#liste'), j = ol.querySelector('.jetzt'), w = ol.querySelector('.naechstes') ?? j
   if (j && (j.offsetTop < ol.scrollTop || w.offsetTop + w.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = j.offsetTop - ol.clientHeight / 3
 }
@@ -308,7 +319,7 @@ function taste(ev) {
 // --- Rechte Seite ---
 function hauptZeigen() {
   const l = liste(), s = aktuell(), main = $('main')
-  const listenknopf = h('button', { ariaLabel: U.offen ? 'Liste einklappen' : 'Liste aufklappen', ariaExpanded: String(U.offen), onclick() { U.offen = !U.offen; merken(); zeigen() } }, bild('liste'))
+  const listenknopf = h('button', { ariaLabel: U.offen ? 'Liste einklappen' : 'Liste aufklappen', ariaExpanded: String(U.offen), onclick() { U.offen = !U.offen; merken(); zeigen(true) } }, bild('liste'))
   if (!l) return main.replaceChildren(h('div', { id: 'leer' }, h('h1', {}, 'Noch keine Setlist'),
     h('p', {}, 'Öffne die Datei, die du bekommen hast, oder fang mit einer leeren Setlist an.'),
     h('div', { className: 'reihe' }, h('button', { className: 'stark', onclick: () => $('#datei').click() }, 'Datei öffnen'), h('button', { onclick: neueListe }, 'Leere Setlist'))))
@@ -316,11 +327,11 @@ function hauptZeigen() {
   if (edit) {
     main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, 'Bearbeiten')),
       h('button', { onclick: druckWaehlen }, 'PDF / Drucken'), h('button', { onclick: einstellungen }, 'Einstellungen'),
-      h('button', { className: 'stark', onclick() { edit = reihum = false; zeigen() } }, 'Fertig')),
+      h('button', { className: 'stark', onclick() { edit = reihum = false; zeigen(true) } }, 'Fertig')),
       h('div', { id: 'bearbeiten' }, s ? formular(s) : h('p', {}, 'Die Setlist ist leer. Tippe links auf „Lied dazu“.')))
     return
   }
-  const stift = h('button', { onclick() { edit = true; U.offen = innerWidth > 760; zeigen() } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
+  const stift = h('button', { onclick() { edit = true; U.offen = innerWidth > 760; zeigen(true) } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
   if (!s) return main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, l.name)), stift), h('div', { id: 'leer' }, h('p', {}, 'Die Setlist ist leer. Unter „Bearbeiten“ kommen Lieder dazu.')))
 
   const gr = d => () => { U.gr = Math.min(72, Math.max(16, U.gr + d)); merken(); document.documentElement.style.setProperty('--gr', U.gr + 'px'); seiten() }
@@ -329,12 +340,11 @@ function hauptZeigen() {
   main.replaceChildren(
     h('header', {}, listenknopf,
       h('div', {}, h('h1', {}, s.titel || 'Ohne Titel'), aus.length ? h('p', { id: 'pausiert' }, 'Pause: ' + namen(aus)) : null),
-      s.notiz.trim() ? h('button', { ariaPressed: String(notizOffen), ariaExpanded: String(notizOffen), onclick() { notizOffen = !notizOffen; hauptZeigen() } }, bild('notiz'), 'Notiz') : null,
+      s.notiz.trim() ? h('button', { ariaPressed: String(notizOffen), ariaExpanded: String(notizOffen), onclick(e) { notizOffen = !notizOffen; $('#notiz').hidden = !notizOffen; e.currentTarget.ariaPressed = e.currentTarget.ariaExpanded = String(notizOffen) } }, bild('notiz'), 'Notiz') : null,
       h('button', { ariaLabel: 'Schrift kleiner', onclick: gr(-2) }, 'A−'), h('button', { ariaLabel: 'Schrift größer', onclick: gr(2) }, 'A+'),
       h('button', { id: 'spalten', ariaLabel: U.spalten === 2 ? 'Auf eine Spalte umschalten' : 'Auf zwei Spalten umschalten', onclick() { U.spalten = 3 - U.spalten; merken(); hauptZeigen() } }, bild(U.spalten === 2 ? 'eine' : 'zwei')),
       stift),
-    notizOffen ? h('div', { id: 'notiz' }, s.notiz.trim()) : '',
-    h('div', { id: 'textrahmen' }, text),
+    h('div', { id: 'textrahmen' }, h('div', { id: 'notiz', hidden: !notizOffen }, s.notiz.trim()), text),
     h('footer', {},
       h('button', { disabled: !rueck, ariaLabel: 'Voriges Lied', onclick: () => springen(rueck.i) }, bild('rueck'), h('span', { className: 'wort' }, 'Zurück')),
       h('button', { id: 'blatt', hidden: true, onclick: blaettern }),
@@ -347,7 +357,7 @@ const verse = text => strophen(text).map(st => h('div', {}, st.map(z => h('p', {
 // Passt ein Lied nicht auf den Bildschirm, blättert der mittlere Knopf durch den Text.
 function blattstand() {
   const t = $('#text'); if (!t) return null
-  const quer = t.classList.contains('zwei'), sicht = quer ? t.clientWidth + 40 : t.clientHeight * .85
+  const quer = t.classList.contains('zwei'), sicht = quer ? t.clientWidth + 40 : Math.max(t.clientHeight / 2, t.clientHeight - U.gr * 1.4)
   const ganz = quer ? t.scrollWidth - t.clientWidth : t.scrollHeight - t.clientHeight, jetzt = quer ? t.scrollLeft : t.scrollTop
   return { t, quer, sicht, zahl: ganz < 4 ? 1 : 1 + Math.ceil((ganz - 4) / sicht), nr: jetzt >= ganz - 4 ? Infinity : 1 + Math.floor((jetzt + 4) / sicht) }
 }
@@ -402,7 +412,7 @@ function neueListe() {
   const l = { id: neueId(), name: name.trim(), folge: [] }; D.listen.push(l); U.liste = l.id; U.pos = 0; U.offen = edit = true; aendern(); merken(); $('#d-einst').close(); zeigen()
 }
 // Neues kommt direkt hinter das aktuelle Lied
-function einreihen(e) { const f = liste().folge; f.splice(f.length ? U.pos + 1 : 0, 0, e); if (e.lied) U.pos = f.indexOf(e); aendern(); merken(); zeigen() }
+function einreihen(e) { const f = liste().folge; f.splice(f.length ? U.pos + 1 : 0, 0, e); if (e.lied) U.pos = f.indexOf(e); aendern(); merken(); zeigen(true) }
 function trennerDazu() { const t = prompt('Name des Trenners, zum Beispiel Pause oder Zugabe', 'Pause'); if (t?.trim()) einreihen({ trenner: t.trim() }) }
 function liedWaehlen() {
   const d = $('#d-lieder'), frei = D.lieder.filter(s => !liste().folge.some(e => e.lied === s.id)).sort((a, b) => a.titel.localeCompare(b.titel, 'de'))
@@ -440,8 +450,8 @@ function speichern() {
 $('#datei').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return
   let neu; try { neu = pruefen(JSON.parse(await f.text())) } catch { return melden('Das ist keine Setlist-Datei. Bitte die Datei mit der Endung .json wählen.') }
-  if (D.listen.length && !confirm('Alles auf diesem Gerät durch die Datei ersetzen? Hier gemachte Änderungen gehen verloren.')) return
-  const alt = D.listen.length ? JSON.stringify(D) : null
+  if ((D.listen.length || D.lieder.length) && !confirm('Alles auf diesem Gerät durch die Datei ersetzen? Hier gemachte Änderungen gehen verloren.')) return
+  const alt = D.listen.length || D.lieder.length ? JSON.stringify(D) : null
   D = neu; U.liste = null; U.pos = 0; U.offen = innerWidth > 760; edit = reihum = false; $('#d-einst').close(); sichern(); merken(); zeigen(); melden('Setlist geladen.', alt)
   navigator.storage?.persist?.()
 }
@@ -485,7 +495,7 @@ addEventListener('click', wach, { once: true })
 new ResizeObserver(seiten).observe($('main'))
 document.fonts?.ready.then(seiten)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
-zeigen()
+zeigen(true)
 </script>
 </body>
 </html>
