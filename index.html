@@ -133,10 +133,12 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 @media (max-height: 650px) {
   main > header { padding-block: 6px; } footer { padding-block: 6px; } footer button { min-height: 54px; } #textrahmen { padding-block: 8px; }
 }
+@media (max-width: 900px) {
+  main > header, main > header.malkopf { flex-wrap: wrap; } main > header > div { order: -1; flex-basis: 100%; }
+}
 @media (max-width: 760px) {
   #app { grid-template-columns: minmax(0, 1fr); }
   aside { position: fixed; inset: 0 15% 0 0; z-index: 5; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); }
-  main > header, main > header.malkopf { flex-wrap: wrap; } main > header > div { order: -1; flex-basis: 100%; }
   .paar, #d-einzeln { grid-template-columns: 1fr; }
   #spalten { display: none; }
   footer button { padding: 0 12px; } #blatt { max-width: 110px; line-height: 1.2; } footer .wort { display: none; }
@@ -177,6 +179,8 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
   <symbol id="i-rueck" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-notiz" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
   <symbol id="i-eine" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
+  <symbol id="i-voll" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-fenster" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
   <symbol id="i-zwei" viewBox="0 0 24 24"><path d="M3 6h7M3 12h7M3 18h7M14 6h7M14 12h7M14 18h7"/></symbol>
   <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></symbol>
   <symbol id="i-weg" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-10 6 6-9 9H8l-3-3z"/></symbol>
@@ -397,7 +401,7 @@ function hauptZeigen() {
       s.notiz.trim() ? h('button', { ariaPressed: String(notizOffen), ariaExpanded: String(notizOffen), onclick(e) { notizOffen = !notizOffen; $('#notiz').hidden = !notizOffen; e.currentTarget.ariaPressed = e.currentTarget.ariaExpanded = String(notizOffen) } }, bild('notiz'), 'Notiz') : null,
       h('button', { ariaLabel: 'Schrift kleiner', onclick: gr(-2) }, 'A−'), h('button', { ariaLabel: 'Schrift größer', onclick: gr(2) }, 'A+'),
       h('button', { id: 'spalten', ariaLabel: U.spalten === 2 ? 'Auf eine Spalte umschalten' : 'Auf zwei Spalten umschalten', onclick() { U.spalten = 3 - U.spalten; merken(); hauptZeigen() } }, bild(U.spalten === 2 ? 'eine' : 'zwei')),
-      stift),
+      vollknopf(), stift),
     h('div', { id: 'textrahmen' }, h('div', { id: 'notiz', hidden: !notizOffen }, s.notiz.trim()), text, malen ? malflaeche : null),
     h('footer', {},
       h('button', { disabled: !rueck, ariaLabel: 'Voriges Lied', onclick: () => springen(rueck.i) }, bild('rueck'), h('span', { className: 'wort' }, 'Zurück')),
@@ -676,6 +680,16 @@ function drucken(l, was, texte, notizen, marken) {
   print()
 }
 addEventListener('afterprint', () => document.title = 'Setlist')
+
+// Vollbild: vom Startbildschirm aus ist die App es schon, im Browser braucht es einen Tipp
+const schonVoll = matchMedia('(display-mode: fullscreen)').matches
+function vollknopf() {
+  const an = !!document.fullscreenElement
+  return h('button', { id: 'voll', hidden: schonVoll || !document.fullscreenEnabled, ariaLabel: an ? 'Vollbild beenden' : 'Vollbild', onclick() {
+    (an ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => melden('Vollbild geht in diesem Browser nicht.'))
+  } }, bild(an ? 'fenster' : 'voll'))
+}
+document.addEventListener('fullscreenchange', () => $('#voll')?.replaceWith(vollknopf()))
 
 // Bildschirm anlassen
 const wach = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }
