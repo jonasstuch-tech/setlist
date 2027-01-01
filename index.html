@@ -13,12 +13,12 @@
 :root {
   color-scheme: light;
   --grund: #fff; --rand: #eef0f3; --linie: #cdd2d9; --schrift: #14171b; --leise: #535b66;
-  --rot: #b3121d; --auf-rot: #fff; --naechstes: #fbe3e4; --notiz: #fff3c4; --notiz-schrift: #3d3000;
+  --rot: #b3121d; --auf-rot: #fff; --naechstes: #fbe3e4; --notiz: #fff3c4; --notiz-schrift: #3d3000; --blau: #0b57c4;
 }
 :root.dunkel {
   color-scheme: dark;
   --grund: #101317; --rand: #1a1f25; --linie: #3a424d; --schrift: #f3f5f7; --leise: #aab3bf;
-  --rot: #ff8a8a; --auf-rot: #2b0507; --naechstes: #43242a; --notiz: #3b3110; --notiz-schrift: #ffeeb0;
+  --rot: #ff8a8a; --auf-rot: #2b0507; --naechstes: #43242a; --notiz: #3b3110; --notiz-schrift: #ffeeb0; --blau: #8ab8ff;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -73,11 +73,26 @@ main > header h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-l
 #pausiert { color: var(--rot); font-weight: 700; }
 #notiz { position: absolute; z-index: 2; inset: 12px 20px auto; box-shadow: 0 8px 24px rgb(0 0 0 / .3); padding: 12px 16px; border-radius: 10px; background: var(--notiz); color: var(--notiz-schrift); font-size: max(20px, calc(var(--gr) * .8)); line-height: 1.35; white-space: pre-wrap; max-height: calc(100% - 24px); overflow-y: auto; }
 #textrahmen { position: relative; flex: 1; min-height: 0; padding: 16px 20px; }
-#text { height: 100%; overflow: auto; font-size: var(--gr); line-height: 1.32; font-weight: 500; overflow-wrap: break-word; scrollbar-width: none; overscroll-behavior: contain; }
-#text.zwei { columns: 2; column-gap: 40px; column-fill: auto; }
+#text { height: calc(100% + 10px); margin: -10px -16px 0; padding: 10px 16px 0; overflow: auto; font-size: var(--gr); line-height: 1.32; font-weight: 500; overflow-wrap: break-word; scrollbar-width: none; overscroll-behavior: contain; }
+#text:not(.zwei) { overflow-x: hidden; }
+#text.zwei { overflow-y: hidden; columns: 2; column-gap: 40px; column-fill: auto; }
 #text > div { break-inside: avoid; padding-bottom: .8em; }
 #text p { padding-left: .8em; text-indent: -.8em; }
 #text .teil, .druck .teil { font-weight: 800; color: var(--rot); }
+.anker { position: relative; }
+.marke { position: absolute; pointer-events: none; text-indent: 0; }
+svg.marke { left: 0; top: 0; width: 1em; height: 1em; overflow: visible; stroke-width: 9; }
+.marke .treff { stroke: transparent; stroke-width: 90; }
+.feld { white-space: nowrap; font-weight: 800; line-height: 1.2; padding: 0 .2em; border-radius: .2em; background: var(--grund); transform-origin: right; }
+.f0 { color: var(--blau); } .f1 { color: var(--rot); } .f2 { color: var(--schrift); }
+#textrahmen.malen { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.malen #text { touch-action: none; overflow: hidden; }
+.malen .feld { outline: 2px dashed currentColor; }
+.malen.feld-an .feld, .malen.weg-an .feld { pointer-events: auto; cursor: move; } .malen.weg-an .treff { pointer-events: stroke; }
+#strich { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.farbe { padding: 0; } .farbe i { width: 26px; height: 26px; border-radius: 50%; background: currentColor; }
+.farbe[aria-pressed=true] { background: var(--naechstes); color: inherit; border: 3px solid var(--schrift); }
+.farbe.f0 i { color: var(--blau); } .farbe.f1 i { color: var(--rot); } .farbe.f2 i { color: var(--schrift); }
 footer { display: flex; gap: 10px; padding: 10px 16px; border-top: 1.5px solid var(--linie); }
 footer button { min-height: 64px; }
 #weiter { flex: 1; min-width: 0; justify-content: space-between; text-align: left; }
@@ -107,13 +122,13 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 .person { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
 
 #meldung:popover-open { display: flex; }
-#meldung { position: fixed; inset: auto auto 96px 50%; margin: 0; border: 0; translate: -50% 0; max-width: calc(100vw - 32px); background: var(--schrift); color: var(--grund); padding: 10px 20px; border-radius: 12px; gap: 16px; align-items: center; min-height: 56px; }
-#meldung button { background: none; color: inherit; border-color: currentColor; }
+#meldung { position: fixed; inset: auto auto 96px 50%; margin: 0; border: 0; translate: -50% 0; max-width: calc(100vw - 32px); background: var(--schrift); color: var(--grund); padding: 10px 20px; border-radius: 12px; gap: 16px; align-items: center; min-height: 56px; pointer-events: none; }
+#meldung button { pointer-events: auto; background: none; color: inherit; border-color: currentColor; }
 
 @media (max-width: 1100px) {
   #app { grid-template-columns: 270px minmax(0, 1fr); }
   main > header { gap: 8px; padding: 8px 12px; } main > header h1 { font-size: 23px; }
-  main > header .wort { display: none; } main > header button { padding: 0 12px; }
+  main > header .wort, .malkopf > div { display: none; } main > header button { padding: 0 12px; }
 }
 @media (max-height: 650px) {
   main > header { padding-block: 6px; } footer { padding-block: 6px; } footer button { min-height: 54px; } #textrahmen { padding-block: 8px; }
@@ -121,7 +136,7 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 @media (max-width: 760px) {
   #app { grid-template-columns: minmax(0, 1fr); }
   aside { position: fixed; inset: 0 15% 0 0; z-index: 5; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); }
-  main > header { flex-wrap: wrap; } main > header > div { order: -1; flex-basis: 100%; }
+  main > header, main > header.malkopf { flex-wrap: wrap; } main > header > div { order: -1; flex-basis: 100%; }
   .paar, #d-einzeln { grid-template-columns: 1fr; }
   #spalten { display: none; }
   footer button { padding: 0 12px; } #blatt { max-width: 110px; line-height: 1.2; } footer .wort { display: none; }
@@ -130,7 +145,8 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 .druck { display: none; }
 @page { size: A4; margin: 15mm; }
 @media print {
-  :root, :root.dunkel { color-scheme: light; --rot: #000; --leise: #444; --linie: #999; }
+  :root, :root.dunkel { color-scheme: light; --grund: #fff; --schrift: #000; --rot: #000; --blau: #0b57c4; --leise: #444; --linie: #999; }
+  .treff { display: none; }
   html, body { height: auto; overflow: visible; background: #fff; color: #000; }
   #app, dialog, #meldung { display: none !important; }
   .druck { display: block; font-size: 12pt; line-height: 1.35; }
@@ -145,6 +161,7 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
   .druck .seite + .seite, .druck table + .seite { break-before: page; }
   .druck .wer { margin-bottom: 5mm; }
   .druck .notiz { border: .3mm solid #000; padding: 3mm; margin-bottom: 5mm; white-space: pre-wrap; }
+  .druck .strophen { padding: 0 3mm; }
   .druck .strophen > div { break-inside: avoid; padding-bottom: 4mm; }
   .druck .lang { columns: 2; column-gap: 10mm; font-size: 11pt; }
 }
@@ -161,6 +178,9 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
   <symbol id="i-notiz" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
   <symbol id="i-eine" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
   <symbol id="i-zwei" viewBox="0 0 24 24"><path d="M3 6h7M3 12h7M3 18h7M14 6h7M14 12h7M14 18h7"/></symbol>
+  <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></symbol>
+  <symbol id="i-weg" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-10 6 6-9 9H8l-3-3z"/></symbol>
+  <symbol id="i-feld" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
 </svg>
 
 <div id="app">
@@ -168,6 +188,7 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
   <main></main>
 </div>
 <dialog id="d-lieder" aria-labelledby="t-lieder"></dialog>
+<dialog id="d-feld" aria-labelledby="t-feld"></dialog>
 <dialog id="d-druck" aria-labelledby="t-druck"></dialog>
 <dialog id="d-einst" aria-labelledby="t-einst"></dialog>
 <input type="file" id="datei" hidden>
@@ -177,12 +198,42 @@ dialog .wahl { display: flex; gap: 12px; align-items: center; min-height: 44px; 
 <script>
 'use strict'
 // --- Logik (wird von test.js geprüft) ---
+// Anmerkungen hängen an einem Buchstaben (Zeile z, Zeichen c) und stehen in Hundertstel Schriftgröße, so wandern sie bei jeder Ansicht mit.
+function marke(m) {
+  const g = x => Number.isFinite(x) ? Math.round(x) : 0
+  const m2 = { z: Math.max(0, g(m?.z)), c: Math.max(0, g(m?.c)), l: typeof m?.l === 'string' ? m.l : '', f: [0, 1, 2].includes(m?.f) ? m.f : 0 }
+  if (typeof m?.t === 'string' && m.t.trim()) return { ...m2, t: m.t, x: g(m.x), y: g(m.y) }
+  return Array.isArray(m?.p) && m.p.length > 1 && m.p.length % 2 === 0 ? { ...m2, p: m.p.map(g) } : null
+}
+// Zeile einer Anmerkung wiederfinden, auch wenn der Text darüber länger oder kürzer wurde
+function markenzeile(m, zeilen) {
+  if (zeilen[m.z] === m.l) return m.z
+  const gleich = zeilen.map((z, i) => z === m.l ? i : -1).filter(i => i >= 0).sort((a, b) => Math.abs(a - m.z) - Math.abs(b - m.z))
+  return gleich[0] ?? Math.min(m.z, zeilen.length - 1)
+}
+// Nach einer Textänderung: was vor und hinter der geänderten Stelle steht, bleibt an seiner Zeile bzw. seinem Zeichen
+function verschoben(i, alt, neu) {
+  let a = 0, b = 0; const kurz = Math.min(alt.length, neu.length)
+  while (a < kurz && alt[a] === neu[a]) a++
+  while (b < kurz - a && alt.at(-1 - b) === neu.at(-1 - b)) b++
+  return i < a ? i : i >= alt.length - b ? i + neu.length - alt.length : null
+}
+function mitfuehren(marken, altText, neuText) {
+  const alt = strophen(altText).flat(), neu = strophen(neuText).flat()
+  if (!neu.length) return marken
+  return marken.map(m => {
+    const von = alt.length ? markenzeile(m, alt) : -1
+    const z = (von < 0 ? null : verschoben(von, alt, neu)) ?? (neu.length === alt.length ? von : markenzeile({ z: m.z, l: m.l }, neu))
+    const c = von < 0 ? m.c : verschoben(Math.min(m.c, alt[von].length - 1), alt[von], neu[z]) ?? m.c
+    return { ...m, z, l: neu[z], c: Math.max(0, Math.min(c, neu[z].length - 1)) }
+  })
+}
 // Bringt geladene Daten in die erwartete Form; wirft, wenn es keine Setlist-Datei ist.
 function pruefen(roh) {
   if (!roh || typeof roh !== 'object' || !Array.isArray(roh.listen) || !Array.isArray(roh.lieder) || !Array.isArray(roh.band)) throw Error('keine Setlist-Datei')
   const s = x => typeof x === 'string' ? x : ''
   const band = roh.band.filter(p => p?.id).map(p => ({ id: String(p.id), name: s(p.name), kann: s(p.kann) }))
-  const lieder = roh.lieder.filter(l => l?.id).map(l => ({ id: String(l.id), titel: s(l.titel), von: s(l.von), text: s(l.text), notiz: s(l.notiz), pause: Array.isArray(l.pause) ? l.pause.map(String) : [] }))
+  const lieder = roh.lieder.filter(l => l?.id).map(l => ({ id: String(l.id), titel: s(l.titel), von: s(l.von), text: s(l.text), notiz: s(l.notiz), pause: Array.isArray(l.pause) ? l.pause.map(String) : [], marken: Array.isArray(l.marken) ? l.marken.map(marke).filter(Boolean) : [] }))
   const da = new Set(lieder.map(l => l.id))
   const listen = roh.listen.filter(l => l?.id && Array.isArray(l.folge)).map(l => ({ id: String(l.id), name: s(l.name),
     folge: l.folge.filter(e => e && (typeof e.trenner === 'string' || da.has(String(e.lied)))).map(e => typeof e.trenner === 'string' ? { trenner: e.trenner } : { lied: String(e.lied) }) }))
@@ -198,7 +249,7 @@ function nachbar(folge, ab, schritt) {
   return null
 }
 const strophen = text => text.replace(/\r/g, '').trim().split(/\n\s*\n/).map(s => s.split('\n').map(z => z.trim()).filter(Boolean)).filter(s => s.length)
-const istTeil = z => z.length < 40 && /^[\[(\s\d.]*((pre-?)?(refrain|strophe|vers|bridge|brücke|solos?|intro|outro|chorus|chor|zwischenspiel|ende)[\s\d:.,\/()\[\]x-]*)+$/i.test(z)
+const istTeil = z => z.length < 40 && /^[\[(\s\d.]*(((pre|post)-?)?(refrain|strophe|vers|bridge|brücke|solos?|intro|outro|chorus|chor|zwischenspiel|ende)[\s\d:.,\/()\[\]x-]*)+$/i.test(z)
 // --- Ende Logik ---
 
 const $ = s => document.querySelector(s)
@@ -214,7 +265,7 @@ const lesen = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?
 
 let D; try { D = pruefen(lesen('setlist-daten')) } catch { D = { band: [], lieder: [], listen: [] } }
 const U = { liste: null, pos: 0, offen: true, gr: 30, spalten: 2, dunkel: false, ...lesen('setlist-anzeige') }
-let edit = false, notizOffen = false, reihum = false, vorher = null, uhr
+let edit = false, malen = false, werkzeug = 'stift', farbe = 0, schritte = [], stiftDa = false, zug = null, notizOffen = false, reihum = false, vorher = null, uhr
 
 const merken = () => { try { localStorage.setItem('setlist-anzeige', JSON.stringify(U)) } catch {} }
 function sichern() {
@@ -238,7 +289,7 @@ const pausierer = l => D.band.filter(p => l.pause.includes(p.id))
 const namen = ps => ps.map(p => p.name).join(', ')
 const ohneText = () => (liste()?.folge ?? []).map((e, i) => e.lied && !lied(e.lied).text.trim() ? i : -1).filter(i => i >= 0)
 
-function springen(i) { U.pos = i; $('#meldung').hidePopover(); notizOffen = false; if (innerWidth <= 760) U.offen = false; merken(); zeigen(true) }
+function springen(i) { U.pos = i; schritte = []; $('#meldung').hidePopover(); notizOffen = false; if (innerWidth <= 760) U.offen = false; merken(); zeigen(true) }
 
 function zeigen(blick) {
   document.documentElement.classList.toggle('dunkel', U.dunkel)
@@ -334,32 +385,168 @@ function hauptZeigen() {
   const stift = h('button', { ariaLabel: 'Bearbeiten', onclick() { edit = true; U.offen = innerWidth > 760; zeigen(true) } }, bild('stift'), h('span', { className: 'wort' }, 'Bearbeiten'))
   if (!s) return main.replaceChildren(h('header', {}, listenknopf, h('div', {}, h('h1', {}, l.name)), stift), h('div', { id: 'leer' }, h('p', {}, 'Die Setlist ist leer. Unter „Bearbeiten“ kommen Lieder dazu.')))
 
-  const gr = d => () => { U.gr = Math.min(72, Math.max(16, U.gr + d)); merken(); document.documentElement.style.setProperty('--gr', U.gr + 'px'); seiten() }
+  const gr = d => () => { U.gr = Math.min(72, Math.max(16, U.gr + d)); merken(); document.documentElement.style.setProperty('--gr', U.gr + 'px'); anpassen() }
+  const kopf = malen ? malkopf(s) : null
   const aus = pausierer(s), vor = nachbar(l.folge, U.pos, 1), rueck = nachbar(l.folge, U.pos, -1)
-  const text = h('div', { id: 'text', tabIndex: 0, className: U.spalten === 2 && innerWidth > 760 ? 'zwei' : '', onscroll: seiten }, s.text.trim() ? verse(s.text) : h('p', { className: 'leise' }, 'Noch kein Text. Unter „Bearbeiten“ einfügen.'))
+  const text = h('div', { id: 'text', tabIndex: 0, className: U.spalten === 2 && innerWidth > 760 ? 'zwei' : '', onscroll: seiten }, s.text.trim() ? verse(s.text, s.marken) : h('p', { className: 'leise' }, 'Noch kein Text. Unter „Bearbeiten“ einfügen.'))
+  text.lied = s
+  const vorher = $('#text'), stelle = vorher?.lied === s && vorher.className === text.className ? { left: vorher.scrollLeft, top: vorher.scrollTop } : null
   main.replaceChildren(
-    h('header', {}, listenknopf,
+    kopf ?? h('header', {}, listenknopf,
       h('div', {}, h('h1', {}, s.titel || 'Ohne Titel'), aus.length ? h('p', { id: 'pausiert' }, 'Pause: ' + namen(aus)) : null),
       s.notiz.trim() ? h('button', { ariaPressed: String(notizOffen), ariaExpanded: String(notizOffen), onclick(e) { notizOffen = !notizOffen; $('#notiz').hidden = !notizOffen; e.currentTarget.ariaPressed = e.currentTarget.ariaExpanded = String(notizOffen) } }, bild('notiz'), 'Notiz') : null,
       h('button', { ariaLabel: 'Schrift kleiner', onclick: gr(-2) }, 'A−'), h('button', { ariaLabel: 'Schrift größer', onclick: gr(2) }, 'A+'),
       h('button', { id: 'spalten', ariaLabel: U.spalten === 2 ? 'Auf eine Spalte umschalten' : 'Auf zwei Spalten umschalten', onclick() { U.spalten = 3 - U.spalten; merken(); hauptZeigen() } }, bild(U.spalten === 2 ? 'eine' : 'zwei')),
       stift),
-    h('div', { id: 'textrahmen' }, h('div', { id: 'notiz', hidden: !notizOffen }, s.notiz.trim()), text),
+    h('div', { id: 'textrahmen' }, h('div', { id: 'notiz', hidden: !notizOffen }, s.notiz.trim()), text, malen ? malflaeche : null),
     h('footer', {},
       h('button', { disabled: !rueck, ariaLabel: 'Voriges Lied', onclick: () => springen(rueck.i) }, bild('rueck'), h('span', { className: 'wort' }, 'Zurück')),
       h('button', { id: 'blatt', hidden: true, onclick: blaettern }),
       h('button', { id: 'weiter', className: 'stark', disabled: !vor, onclick: () => springen(vor.i) },
         h('span', {}, vor ? h('small', {}, 'Nächstes Lied') : null, vor ? [...vor.trenner, lied(l.folge[vor.i].lied).titel].join(' · ') : 'Letztes Lied'), vor ? bild('vor') : null)))
-  seiten()
+  if (malen) malenAn(s)
+  if (stelle) text.scrollTo(stelle)
+  anpassen()
 }
-const verse = text => strophen(text).map(st => h('div', {}, st.map(z => h('p', { className: istTeil(z) ? 'teil' : '' }, z))))
+function verse(text, marken = []) {
+  const str = strophen(text), zeilen = str.flat(), je = zeilen.map(() => [])
+  if (zeilen.length) for (const m of marken) je[markenzeile(m, zeilen)].push(m)
+  let n = 0
+  return str.map(st => h('div', {}, st.map(z => h('p', { className: istTeil(z) ? 'teil' : '' }, mitMarken(z, je[n++])))))
+}
+function mitMarken(z, ms) {
+  const teile = [], stellen = new Map(); let ab = 0
+  for (const m of ms) { const c = Math.min(m.c, z.length - 1); stellen.set(c, [...stellen.get(c) ?? [], m]) }
+  for (const [c, hier] of [...stellen].sort((a, b) => a[0] - b[0])) { teile.push(z.slice(ab, c), h('span', { className: 'anker' }, z[c], hier.map(markeZeigen))); ab = c + 1 }
+  return [...teile, z.slice(ab)]
+}
+function markeZeigen(m) {
+  let e
+  if (m.t) e = h('span', { className: 'marke feld f' + m.f, style: `left:${m.x / 100}em;top:${m.y / 100}em` }, m.t)
+  else { const v = document.createElement('template'), d = pfad(m.p); v.innerHTML = `<svg class="marke f${m.f}" viewBox="0 0 100 100" aria-hidden="true"><path class="treff" d="${d}"/><path d="${d}"/></svg>`; e = v.content.firstChild }
+  e.marke = m; return e
+}
+function pfad(p) {
+  let d = `M${p[0]} ${p[1]}`
+  if (p.length < 6) return d + `L${p.at(-2) + .1} ${p.at(-1)}`
+  for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i] + p[i + 2]) / 2} ${(p[i + 1] + p[i + 3]) / 2}`
+  return d + `L${p.at(-2)} ${p.at(-1)}`
+}
+
+// --- Auf den Text schreiben ---
+function malkopf(s) {
+  const knopf = (w, name, b, hinweis) => h('button', { ariaPressed: String(werkzeug === w), onclick() { werkzeug = w; hauptZeigen(); if (hinweis) melden(hinweis) } }, bild(b), name)
+  return h('header', { className: 'malkopf' }, h('div', {}, h('h1', {}, s.titel)), knopf('stift', 'Stift', 'stift'), knopf('feld', 'Textfeld', 'feld', 'Tippe auf die Stelle im Text. Ein Textfeld lässt sich verschieben und durch Antippen ändern.'), knopf('weg', 'Radierer', 'weg'),
+    ['Blau', 'Rot', 'Schwarz'].map((n, i) => h('button', { className: 'farbe f' + i, ariaLabel: i === 2 && U.dunkel ? 'Weiß' : n, ariaPressed: String(farbe === i), onclick() { farbe = i; hauptZeigen() } }, h('i', {}))),
+    h('button', { ariaLabel: 'Letzten Schritt zurücknehmen', disabled: !schritte.length, onclick() { s.marken = JSON.parse(schritte.pop()); aendern(); hauptZeigen() } }, bild('zurueck')),
+    h('button', { className: 'stark', onclick() { malen = false; schritte = []; $('#meldung').hidePopover(); zeigen(true) } }, 'Fertig'))
+}
+const malflaeche = (() => { const v = document.createElement('template'); v.innerHTML = '<svg id="strich" aria-hidden="true"><path fill="none"/></svg>'; return v.content.firstChild })()
+// Nächster Buchstabe zu einer Stelle auf dem Bildschirm
+function anker(x, y) {
+  const fern = r => Math.max(r.left - x, 0, x - r.right) + 3 * Math.max(r.top - y, 0, y - r.bottom)
+  const ps = [...document.querySelectorAll('#text p')], nah = a => a.reduce((b, c) => c.d < b.d ? c : b, { d: Infinity })
+  const { z } = nah(ps.flatMap((p, z) => [...p.getClientRects()].map(r => ({ z, d: fern(r) }))))
+  const g = document.createRange(), zeichen = []; let c = 0
+  const w = document.createTreeWalker(ps[z], NodeFilter.SHOW_TEXT, n => n.parentElement.closest('.marke') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+  let l = ''
+  for (let n; (n = w.nextNode());) for (let i = 0; i < n.length; i++, c++) {
+    l += n.data[i]; if (!n.data[i].trim()) continue
+    g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getBoundingClientRect(); zeichen.push({ c, r, d: fern(r) })
+  }
+  const b = nah(zeichen); return { z, l, c: b.c, r: b.r, ende: zeichen.filter(a => Math.abs(a.r.top - b.r.top) < b.r.height / 2).at(-1).r, letztes: zeichen.at(-1) }
+}
+// Ein Feld rechts neben dem Text hängt am Ende der Liedzeile, damit es nach anderem Umbruch keine Wörter verdeckt
+function feldstelle(x, oben, hoehe) {
+  const a = anker(x, oben + hoehe / 2), em = v => Math.round(v / U.gr * 100), { z, l } = a
+  return x > a.ende.right - U.gr * .2 ? { z, l, c: a.letztes.c, x: em(x - a.ende.right + a.letztes.r.width), y: em(oben - a.ende.top) } : { z, l, c: a.c, x: em(x - a.r.left), y: em(oben - a.r.top) }
+}
+function malenAn(s) {
+  const rahmen = $('#textrahmen'), t = $('#text'), linie = malflaeche.firstChild
+  const merk = () => { schritte.push(JSON.stringify(s.marken)); if (schritte.length > 50) schritte.shift() }
+  // Nur den Text neu zeichnen, damit die Lesestelle bleibt
+  const neu = () => { aendern(); t.replaceChildren(...verse(s.text, s.marken)); $('.malkopf').replaceWith(malkopf(s)); anpassen() }
+  const em = (v, n) => Math.round((v - n) / U.gr * 100)
+  rahmen.classList.add('malen'); rahmen.classList.toggle('feld-an', werkzeug === 'feld'); rahmen.classList.toggle('weg-an', werkzeug === 'weg')
+  linie.setAttribute('d', ''); zug = null
+  if (!s.text.trim()) return
+  const radieren = e => { const m = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.marke')?.marke; if (!m) return; if (!zug.weg) { merk(); zug.weg = true } s.marken = s.marken.filter(x => x !== m); neu() }
+  rahmen.oncontextmenu = e => e.preventDefault()
+  rahmen.onpointerdown = e => {
+    if (e.pointerType === 'pen') { stiftDa = true; if (zug?.typ === 'touch') { zug = null; linie.setAttribute('d', '') } }
+    // Sobald ein Stift da ist, zählt der aufliegende Handballen nicht mehr
+    else if (stiftDa && e.pointerType === 'touch') return
+    if (zug || !e.isPrimary || e.button > 0) return
+    e.preventDefault()
+    zug = { id: e.pointerId, typ: e.pointerType, x: e.clientX, y: e.clientY, p: [e.clientX, e.clientY], el: werkzeug === 'feld' ? e.target.closest('.feld') : null }
+    rahmen.setPointerCapture(e.pointerId)
+    if (werkzeug === 'weg') radieren(e)
+    if (werkzeug === 'stift') { malflaeche.setAttribute('class', 'f' + farbe); linie.style.strokeWidth = U.gr * .09; malen1() }
+  }
+  const malen1 = () => { const r = malflaeche.getBoundingClientRect(); linie.setAttribute('d', pfad(zug.p.map((v, i) => v - (i % 2 ? r.top : r.left)))) }
+  rahmen.onpointermove = e => {
+    if (e.pointerType === 'pen') stiftDa = true
+    if (zug?.id !== e.pointerId) return
+    if (Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 8) zug.bewegt = true
+    if (werkzeug === 'weg') radieren(e)
+    else if (zug.el) zug.el.style.translate = `${e.clientX - zug.x}px ${e.clientY - zug.y}px`
+    else if (werkzeug === 'stift') {
+      const alle = e.getCoalescedEvents?.() ?? []
+      for (const q of alle.length ? alle : [e]) if (Math.hypot(q.clientX - zug.p.at(-2), q.clientY - zug.p.at(-1)) > 1.5) zug.p.push(q.clientX, q.clientY)
+      malen1()
+    }
+  }
+  rahmen.onpointercancel = e => { if (zug?.id === e.pointerId) { zug = null; linie.setAttribute('d', ''); hauptZeigen() } }
+  rahmen.onpointerup = e => {
+    if (zug?.id !== e.pointerId) return
+    const q = zug; zug = null; linie.setAttribute('d', '')
+    if (werkzeug === 'stift') {
+      const xs = q.p.filter((_, i) => !(i % 2)), ys = q.p.filter((_, i) => i % 2), mitte = a => (Math.min(...a) + Math.max(...a)) / 2
+      const a = anker(mitte(xs), mitte(ys) - U.gr * .15)
+      merk(); s.marken.push({ z: a.z, c: a.c, l: a.l, f: farbe, p: q.p.map((v, i) => em(v, i % 2 ? a.r.top : a.r.left)) }); neu()
+    } else if (q.el && q.bewegt) {
+      const r = q.el.getBoundingClientRect(), ort = feldstelle(r.left, r.top, r.height)
+      merk(); s.marken = s.marken.map(m => m === q.el.marke ? { ...m, ...ort } : m); neu()
+    } else if (q.el) feldFragen(q.el.marke.t, text => { merk(); s.marken = text ? s.marken.map(m => m === q.el.marke ? { ...m, t: text } : m) : s.marken.filter(m => m !== q.el.marke); neu() })
+    else if (werkzeug === 'feld' && !q.bewegt) {
+      const ort = { ...feldstelle(q.x, q.y - U.gr * .6, U.gr * 1.2), f: farbe }
+      feldFragen('', text => { if (text) { merk(); s.marken.push({ ...ort, t: text }); neu() } })
+    }
+  }
+}
+function feldFragen(alt, dann) {
+  const d = $('#d-feld'), ein = h('input', { value: alt, maxLength: 60, ariaLabel: 'Text im Textfeld', autocomplete: 'off' })
+  const fertig = text => { d.close(); dann(text.trim()) }
+  d.replaceChildren(h('form', { onsubmit(e) { e.preventDefault(); if (ein.value.trim() || alt) fertig(ein.value) } }, h('h2', { id: 't-feld' }, alt ? 'Textfeld ändern' : 'Neues Textfeld'), ein,
+    h('div', { className: 'reihe' }, ['2x', '3x', '4x'].map(x => h('button', { type: 'button', onclick: () => fertig(x) }, x))),
+    h('div', { className: 'reihe' }, h('button', { className: 'stark' }, 'Übernehmen'), alt ? h('button', { type: 'button', onclick: () => fertig('') }, 'Textfeld löschen') : null, h('button', { type: 'button', onclick: () => d.close() }, 'Abbrechen'))))
+  d.showModal(); ein.focus()
+}
 
 // Passt ein Lied nicht auf den Bildschirm, blättert der mittlere Knopf durch den Text.
 function blattstand() {
   const t = $('#text'); if (!t) return null
-  const quer = t.classList.contains('zwei'), sicht = quer ? t.clientWidth + 40 : Math.max(t.clientHeight / 2, t.clientHeight - U.gr * 1.4)
-  const ganz = quer ? t.scrollWidth - t.clientWidth : t.scrollHeight - t.clientHeight, jetzt = quer ? t.scrollLeft : t.scrollTop
+  const quer = t.classList.contains('zwei'), sicht = quer ? t.clientWidth + 8 : /* 40 Abstand minus 32 Rand */ Math.max(t.clientHeight / 2, t.clientHeight - U.gr * 1.4)
+  const r = t.getBoundingClientRect(), e = [...t.lastElementChild.getClientRects()].at(-1) ?? r // letzte Strophe, überstehende Anmerkungen zählen nicht
+  const ganz = Math.round(quer ? Math.min(e.right - r.left + t.scrollLeft - t.clientWidth + 16, t.scrollWidth - t.clientWidth) : e.bottom - r.top + t.scrollTop - t.clientHeight), jetzt = quer ? t.scrollLeft : t.scrollTop
   return { t, quer, sicht, zahl: ganz < 4 ? 1 : 1 + Math.ceil((ganz - 4) / sicht), nr: jetzt >= ganz - 4 ? Infinity : 1 + Math.floor((jetzt + 4) / sicht) }
+}
+function anpassen() {
+  const t = $('#text'), felder = document.querySelectorAll('#text .feld'), links = felder.length ? t.getBoundingClientRect().left + 16 - t.scrollLeft : 0
+  const spalte = r => t.classList.contains('zwei') ? Math.round((r.left - links) / (r.width + 40)) : 1, letzte = felder.length && spalte(t.lastElementChild.getBoundingClientRect())
+  for (const f of felder) {
+    f.style.margin = f.style.width = f.style.whiteSpace = f.style.scale = ''
+    const rand = f.closest('p').getBoundingClientRect()
+    if (f.offsetWidth > rand.width) { f.style.width = rand.width + 'px'; f.style.whiteSpace = 'normal' }
+    // Neben der linken Spalte ist bis zur nächsten mehr Platz als am Bildschirmrand
+    const grenze = rand.right + (spalte(rand) % 2 === 0 && spalte(rand) < letzte ? 34 : 14), zuviel = f.getBoundingClientRect().right - grenze
+    if (zuviel <= 0) continue
+    f.style.marginLeft = -zuviel + 'px'
+    // Steht das Feld hinter dem Zeilenende, lieber kleiner zeigen als Wörter verdecken
+    const ende = f.parentElement.getBoundingClientRect().right, k = f.getBoundingClientRect()
+    if (!f.parentElement.nextSibling?.data && Math.abs(f.marke.y) < 80 && k.left < ende) f.style.scale = Math.max(.6, (grenze - ende - 2) / k.width)
+  }
+  seiten()
 }
 function seiten() {
   const b = blattstand(), k = $('#blatt'); if (!b || !k) return
@@ -373,7 +560,7 @@ function blaettern() {
 }
 
 function formular(s) {
-  const feld = (name, k, el) => h('label', {}, name, Object.assign(el, { value: s[k], oninput() { s[k] = el.value; aendern(); if (k !== 'notiz') listeZeigen(); if (k === 'titel' || k === 'von') suche.href = suchlink() } }))
+  const feld = (name, k, el) => h('label', {}, name, Object.assign(el, { value: s[k], oninput() { if (k === 'text') s.marken = mitfuehren(s.marken, s.text, el.value); s[k] = el.value; aendern(); if (k !== 'notiz') listeZeigen(); if (k === 'titel' || k === 'von') suche.href = suchlink() } }))
   const suchlink = () => 'https://www.google.com/search?q=' + encodeURIComponent(`${s.titel} ${s.von} Songtext`)
   const suche = h('a', { className: 'knopf', href: suchlink(), target: '_blank', rel: 'noreferrer' }, 'Text suchen')
   const textfeld = h('textarea', { id: 'f-text', spellcheck: false })
@@ -385,7 +572,7 @@ function formular(s) {
     const schon = D.lieder.find(x => x !== s && x.text.trim() === t)
     if (schon) return melden(`Das ist noch der Text von „${schon.titel}“. Erst den neuen Text kopieren.`)
     if (s.text.trim() && !confirm('Den vorhandenen Text ersetzen?')) return
-    const alt = JSON.stringify(D); s.text = t; sichern()
+    const alt = JSON.stringify(D); s.marken = mitfuehren(s.marken, s.text, t); s.text = t; sichern()
     if (reihum) weiter(); else zeigen()
     melden(`Text für „${s.titel}“ eingefügt.`, alt)
   }
@@ -393,7 +580,8 @@ function formular(s) {
     reihum ? h('div', { className: 'hinweis reihe' }, h('span', { style: 'flex:1' }, `Noch ${offen.length} ohne Text. Jetzt: „${s.titel}“`), h('button', { type: 'button', onclick: weiter }, 'Überspringen'), h('button', { type: 'button', onclick() { reihum = false; zeigen() } }, 'Beenden'))
       : offen.length ? h('div', { className: 'hinweis reihe' }, h('span', { style: 'flex:1' }, offen.length === 1 ? 'Einem Lied fehlt noch der Text.' : `${offen.length} Liedern fehlt noch der Text.`), h('button', { type: 'button', onclick() { reihum = true; if (offen.includes(U.pos)) zeigen(); else weiter() } }, 'Nacheinander einfügen')) : null,
     h('div', { className: 'paar' }, feld('Titel', 'titel', h('input', {})), feld('Original von', 'von', h('input', {}))),
-    h('div', { className: 'reihe' }, suche, h('button', { type: 'button', className: reihum ? 'stark' : '', onclick: einfuegen }, reihum ? 'Einfügen und weiter' : 'Einfügen')),
+    h('div', { className: 'reihe' }, suche, h('button', { type: 'button', className: reihum ? 'stark' : '', onclick: einfuegen }, reihum ? 'Einfügen und weiter' : 'Einfügen'),
+      reihum ? null : h('button', { type: 'button', onclick() { if (!s.text.trim()) return melden('Erst den Songtext einfügen.'); malen = true; edit = notizOffen = stiftDa = false; schritte = []; zeigen(true) } }, bild('stift'), 'Auf den Text schreiben')),
     feld('Songtext', 'text', textfeld),
     h('p', { className: 'leise' }, 'Eine leere Zeile trennt die Strophen. Zeilen wie „Refrain“ werden hervorgehoben.'),
     feld('Notiz für die Ansprache', 'notiz', h('textarea', { rows: 4 })),
@@ -418,7 +606,7 @@ function liedWaehlen() {
   const d = $('#d-lieder'), frei = D.lieder.filter(s => !liste().folge.some(e => e.lied === s.id)).sort((a, b) => a.titel.localeCompare(b.titel, 'de'))
   d.replaceChildren(h('section', {}, h('div', { className: 'reihe' }, h('h2', { id: 't-lieder', style: 'flex:1' }, 'Lied dazu'), h('button', { onclick: () => d.close() }, 'Schließen')),
     h('p', { className: 'leise' }, aktuell() ? `Kommt hinter „${aktuell().titel}“.` : 'Kommt an den Anfang.'),
-    h('button', { className: 'stark', onclick() { const t = prompt('Titel des neuen Liedes'); if (!t?.trim()) return; const s = { id: neueId(), titel: t.trim(), von: '', text: '', notiz: '', pause: [] }; D.lieder.push(s); einreihen({ lied: s.id }); d.close() } }, 'Neues Lied anlegen'),
+    h('button', { className: 'stark', onclick() { const t = prompt('Titel des neuen Liedes'); if (!t?.trim()) return; const s = { id: neueId(), titel: t.trim(), von: '', text: '', notiz: '', pause: [], marken: [] }; D.lieder.push(s); einreihen({ lied: s.id }); d.close() } }, 'Neues Lied anlegen'),
     h('div', { className: 'auswahl' }, frei.length ? frei.map(s => h('button', { onclick() { einreihen({ lied: s.id }); liedWaehlen() } }, s.titel)) : h('p', { className: 'leise' }, 'Alle Lieder aus dem Vorrat sind schon in dieser Setlist.'))))
   if (!d.open) d.showModal()
 }
@@ -463,15 +651,16 @@ function druckWaehlen() {
   d.replaceChildren(h('form', { onsubmit(e) {
     e.preventDefault(); const f = new FormData(e.target), was = f.get('was'), ids = f.getAll('lied')
     if (was === 'einzeln' && !ids.length) return melden('Bitte mindestens ein Lied ankreuzen.')
-    d.close(); drucken(l, was, was === 'einzeln' ? ls.filter(x => ids.includes(x.id)) : was === 'alles' ? ls : [], f.has('notizen')) } },
+    d.close(); drucken(l, was, was === 'einzeln' ? ls.filter(x => ids.includes(x.id)) : was === 'alles' ? ls : [], f.has('notizen'), f.has('marken')) } },
     h('h2', { id: 't-druck' }, 'PDF / Drucken'), h('div', {}, radio('liste', 'Nur die Liste'), radio('alles', 'Liste mit allen Texten'), radio('einzeln', 'Einzelne Lieder')),
     h('div', { id: 'd-einzeln', hidden: true }, ls.map(x => h('label', { className: 'wahl leise' }, h('input', { type: 'checkbox', name: 'lied', value: x.id, checked: x === s }), x.titel))),
     h('label', { className: 'wahl' }, h('input', { type: 'checkbox', name: 'notizen' }), 'Notizen mitdrucken'),
+    h('label', { className: 'wahl' }, h('input', { type: 'checkbox', name: 'marken', checked: true }), 'Textfelder und Handschrift mitdrucken'),
     h('p', { className: 'leise' }, 'Im nächsten Fenster als Drucker „Als PDF speichern“ wählen. Die Datei kannst du dann verschicken.'),
     h('div', { className: 'reihe' }, h('button', { className: 'stark' }, 'Weiter'), h('button', { type: 'button', onclick: () => d.close() }, 'Abbrechen'))))
   d.showModal()
 }
-function drucken(l, was, texte, notizen) {
+function drucken(l, was, texte, notizen, marken) {
   let nr = 0
   const tabelle = () => h('div', {}, h('h1', {}, l.name), h('table', {},
     h('thead', {}, h('tr', {}, h('th', { className: 'nr' }), h('th', { className: 'links' }, 'Titel'), D.band.map(p => h('th', {}, p.name, h('small', {}, p.kann))))),
@@ -481,7 +670,7 @@ function drucken(l, was, texte, notizen) {
   const blatt = s => h('div', { className: 'seite' }, h('h1', {}, s.titel),
     D.band.length ? h('p', { className: 'wer' }, 'Es spielen: ' + namen(spieler(s)), pausierer(s).length ? h('strong', {}, ' · Pause: ' + namen(pausierer(s))) : null) : null,
     notizen && s.notiz.trim() ? h('div', { className: 'notiz' }, s.notiz.trim()) : null,
-    h('div', { className: 'strophen' + (s.text.split('\n').length > 36 ? ' lang' : '') }, s.text.trim() ? verse(s.text) : h('p', { className: 'leise' }, 'Noch kein Text.')))
+    h('div', { className: 'strophen' + (s.text.split('\n').length > 36 ? ' lang' : '') }, s.text.trim() ? verse(s.text, marken ? s.marken : []) : h('p', { className: 'leise' }, 'Noch kein Text.')))
   $('.druck').replaceChildren(was === 'einzeln' ? '' : tabelle(), ...texte.map(blatt))
   document.title = was === 'einzeln' && texte.length === 1 ? texte[0].titel : l.name // wird zum Dateinamen
   print()
@@ -492,8 +681,8 @@ addEventListener('afterprint', () => document.title = 'Setlist')
 const wach = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }
 document.addEventListener('visibilitychange', wach); wach()
 addEventListener('click', wach, { once: true })
-new ResizeObserver(seiten).observe($('main'))
-document.fonts?.ready.then(seiten)
+new ResizeObserver(anpassen).observe($('main'))
+document.fonts?.ready.then(anpassen)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
 zeigen(true)
 </script>
